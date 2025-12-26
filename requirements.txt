@@ -1,0 +1,22 @@
+# Core Testing Framework
+pytest==7.4.3
+
+# Playwright for browser automation
+pytest-playwright==0.4.4
+playwright==1.40.0
+
+# BDD Support (Gherkin/Cucumber)
+pytest-bdd==7.0.1
+
+# Reporting
+pytest-html==4.1.1
+allure-pytest==2.13.2
+
+# Parallel Execution
+pytest-xdist==3.5.0
+
+# Environment Management
+python-dotenv==1.0.0
+
+# Date/Time utilities
+python-dateutil==2.8.2

@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kiwi-qa-tests
+    environment:
+      - BROWSER=chromium
+      - HEADLESS=true
+      - BASE_URL=https://www.kiwi.com/en/
+    volumes:
+      - ./reports:/app/reports
+    networks:
+      - qa-network
+
+    command: pytest -v --html=reports/report.html --self-contained-html
+
+  smoke-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kiwi-smoke-tests
+    environment:
+      - BROWSER=chromium
+      - HEADLESS=true
+    volumes:
+      - ./reports:/app/reports
+    networks:
+      - qa-network
+    command: pytest -m smoke -v --html=reports/smoke-report.html --self-contained-html
+    profiles:
+      - smoke
+
+  # Service for running tests in Firefox
+  firefox-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kiwi-firefox-tests
+    environment:
+      - BROWSER=firefox
+      - HEADLESS=true
+    volumes:
+      - ./reports:/app/reports
+    networks:
+      - qa-network
+    command: pytest -v --browser firefox --html=reports/firefox-report.html --self-contained-html
+    profiles:
+      - firefox
+
+  # Service for running tests in WebKit (Safari)
+  webkit-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kiwi-webkit-tests
+    environment:
+      - BROWSER=webkit
+      - HEADLESS=true
+    volumes:
+      - ./reports:/app/reports
+    networks:
+      - qa-network
+    command: pytest -v --browser webkit --html=reports/webkit-report.html --self-contained-html
+    profiles:
+      - webkit
+
+  # Parallel test execution service
+  parallel-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kiwi-parallel-tests
+    environment:
+      - BROWSER=chromium
+      - HEADLESS=true
+    volumes:
+      - ./reports:/app/reports
+    networks:
+      - qa-network
+    command: pytest -v -n auto --html=reports/parallel-report.html --self-contained-html
+    profiles:
+      - parallel
+
+networks:
+  qa-network:
+    driver: bridge
+
+# Usage:
+# Run default tests:          docker-compose up --build
+# Run smoke tests:            docker-compose --profile smoke up --build
+# Run Firefox tests:          docker-compose --profile firefox up --build
+# Run WebKit tests:           docker-compose --profile webkit up --build
+# Run parallel tests:         docker-compose --profile parallel up --build
+# Run all browsers:           docker-compose --profile firefox --profile webkit up --build
